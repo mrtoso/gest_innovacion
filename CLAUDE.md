@@ -154,7 +154,8 @@ Resueltas:
 
 Pendientes:
 1. **¿P1, P9 y N16 admiten varias respuestas?** Hoy son selección única.
-2. **Textos legales**: aviso de privacidad (`src/app/privacidad/page.tsx` es un borrador marcado "pendiente de completar"), responsable del tratamiento, plazo de conservación, a quién escribir para ejercer derechos RGPD. Variables `NEXT_PUBLIC_ORG_NAME` y `NEXT_PUBLIC_CONTACT_EMAIL`.
+2. **Aviso de privacidad**: redactado (`src/app/privacidad/page.tsx`, datos en `src/config.ts`): responsable = UPM, contacto `estudiantes.upm.almacenes@gmail.com`, conservación = **un mes** desde el envío. **Falta que lo valide la UPM** (delegado de protección de datos) y confirmar que el estudio puede presentarse como UPM. La cabecera NO muestra el nombre de la institución salvo que se defina `NEXT_PUBLIC_ORG_NAME` en Vercel.
+   - **Obligación operativa derivada**: hay que **eliminar las respuestas (filas de `Respuestas_v2`) pasado un mes** desde que se envían, tras exportar lo que se necesite en forma anonimizada. No existe borrado automático.
 3. **Pantalla tras enviar**: hoy solo agradecimiento. ¿Invitar a dejar un teléfono para la llamada?
 4. **Despliegue**: la guía está en `DESPLIEGUE.md` y el script `check:setup` listo, pero **falta ejecutarlo**: crear la hoja, la service account y el proyecto en Vercel (cuentas del propietario). Hasta hacer la prueba real de `DESPLIEGUE.md` §5, la integración con Sheets solo está probada con el almacén local y no contra la API real.
 5. **Registrar `enviado_en`**: la columna existe en `Empresas` pero nada la rellena todavía (se puede rellenar a mano al mandar los emails, o ampliar el script).
