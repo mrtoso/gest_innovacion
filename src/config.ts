@@ -9,7 +9,7 @@ export const siteConfig = {
    */
   organization: process.env.NEXT_PUBLIC_ORG_NAME ?? "",
   /** Responsable del tratamiento de datos (aviso de privacidad). */
-  controller: "la Universidad Politécnica de Madrid (UPM)",
+  controller: "el Grupo de Gestión de la Innovación",
   /** Email de contacto del estudio y para ejercer derechos de protección de datos. */
   contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "estudiantes.upm.almacenes@gmail.com",
   estimatedMinutes: 15,
