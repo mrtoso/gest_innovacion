@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Card, Page as Shell } from "@/components/Card";
 import { AlreadySubmitted, InvalidLink } from "@/components/Messages";
 import { Questionnaire } from "@/components/Questionnaire";
+import { isUnassigned } from "@/lib/company";
 import { getStore, isValidTokenFormat } from "@/lib/store";
 
 export default function Page({ params }: { params: Promise<{ token: string }> }) {
@@ -33,5 +34,5 @@ async function Gate({ params }: { params: Promise<{ token: string }> }) {
   if (!company) return <InvalidLink />;
   if (company.respondidoEn) return <AlreadySubmitted />;
 
-  return <Questionnaire token={token} empresa={company.empresa} />;
+  return <Questionnaire token={token} empresa={isUnassigned(company.empresa) ? "" : company.empresa} />;
 }

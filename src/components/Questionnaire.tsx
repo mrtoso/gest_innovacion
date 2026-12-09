@@ -207,9 +207,11 @@ export function Questionnaire({ token, empresa }: { token: string; empresa: stri
           <h1 ref={headingRef} tabIndex={-1} className="text-2xl outline-none sm:text-3xl">
             {siteConfig.formName}
           </h1>
-          <p className="mt-4 rounded-md bg-navy-soft px-4 py-3">
-            Este enlace corresponde a la empresa <strong>{empresa}</strong>.
-          </p>
+          {empresa && (
+            <p className="mt-4 rounded-md bg-navy-soft px-4 py-3">
+              Este enlace corresponde a la empresa <strong>{empresa}</strong>.
+            </p>
+          )}
           <ul className="mt-5 space-y-3">
             <li className="flex gap-3">
               <span aria-hidden="true" className="text-gold">◆</span>

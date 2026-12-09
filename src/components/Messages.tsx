@@ -53,7 +53,14 @@ export function Thanks({ empresa }: { empresa: string }) {
         </p>
         <h1 className="mt-2 text-2xl sm:text-3xl">¡Gracias por su colaboración!</h1>
         <p className="mt-4">
-          Hemos recibido las respuestas de <strong>{empresa}</strong>. Ya puede cerrar esta página.
+          {empresa ? (
+            <>
+              Hemos recibido las respuestas de <strong>{empresa}</strong>.
+            </>
+          ) : (
+            "Hemos recibido sus respuestas."
+          )}{" "}
+          Ya puede cerrar esta página.
         </p>
         <p className="mt-3 text-muted">
           Su aportación nos ayuda a entender mejor cómo trabajan los almacenes de las pymes.

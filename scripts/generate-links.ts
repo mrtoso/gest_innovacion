@@ -16,6 +16,7 @@
 import { loadEnvLocal } from "./load-env";
 import { randomBytes } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
+import { highestPoolNumber, poolName } from "../src/lib/company";
 import { getStore } from "../src/lib/store/index";
 import type { Company } from "../src/lib/store/types";
 
@@ -53,14 +54,54 @@ function csvCell(value: string): string {
   return /[",\n\r;]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value;
 }
 
+function newToken(): string {
+  return randomBytes(16).toString("base64url"); // 128 bits → 22 caracteres
+}
+
+/** Modo lote: crea N enlaces nuevos sin empresa asignada. */
+async function generatePool(count: number, output: string, baseUrl: string) {
+  const store = getStore();
+  await store.ensureSetup();
+  const start = highestPoolNumber((await store.listCompanies()).map((c) => c.empresa));
+
+  const created: Company[] = Array.from({ length: count }, (_, i) => ({
+    token: newToken(),
+    empresa: poolName(start + i + 1),
+    email: "",
+    enviadoEn: "",
+    respondidoEn: "",
+  }));
+  await store.addCompanies(created);
+
+  const lines = ["n,enlace,token"];
+  created.forEach((c, i) => lines.push([String(i + 1), `${baseUrl}/f/${c.token}`, c.token].join(",")));
+  writeFileSync(output, lines.join("\n") + "\n");
+  console.log(`${count} enlaces nuevos sin asignar ("${created[0].empresa}" … "${created[count - 1].empresa}"). Guardados en ${output}`);
+  console.log("Asigna cada enlace a su empresa en la pestaña `Empresas` (columnas empresa y email_contacto) antes de enviarlo.");
+}
+
 async function main() {
   loadEnvLocal();
-  const [input, output = "enlaces.csv"] = process.argv.slice(2);
+  const args = process.argv.slice(2);
+  const baseUrl = (process.env.APP_URL ?? "http://localhost:3000").replace(/\/+$/, "");
+
+  const poolAt = args.indexOf("--pool");
+  if (poolAt >= 0) {
+    const count = Number(args[poolAt + 1]);
+    if (!Number.isInteger(count) || count < 1 || count > 1000) {
+      console.error("Uso: npm run links -- --pool 100 [enlaces-pool.csv]   (entre 1 y 1000)");
+      process.exit(1);
+    }
+    const output = args.filter((_, i) => i !== poolAt && i !== poolAt + 1)[0] ?? "enlaces-pool.csv";
+    return generatePool(count, output, baseUrl);
+  }
+
+  const [input, output = "enlaces.csv"] = args;
   if (!input) {
     console.error("Uso: npm run links -- empresas.csv [enlaces.csv]");
+    console.error("  o: npm run links -- --pool 100 [enlaces-pool.csv]   (enlaces sin empresa asignada)");
     process.exit(1);
   }
-  const baseUrl = (process.env.APP_URL ?? "http://localhost:3000").replace(/\/+$/, "");
 
   const [header, ...rows] = parseCsv(readFileSync(input, "utf8").replace(/^﻿/, ""));
   const cols = header.map((h) => h.trim().toLowerCase());
@@ -86,7 +127,7 @@ async function main() {
     let company = existing.get(key);
     if (!company) {
       company = {
-        token: randomBytes(16).toString("base64url"), // 128 bits → 22 caracteres
+        token: newToken(),
         empresa,
         email,
         enviadoEn: "",

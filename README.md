@@ -25,6 +25,18 @@ Sin credenciales de Google, en desarrollo se usa un almacén local (`.data/dev-s
 
 3. `enlaces.csv` contiene `empresa,email,enlace` para preparar los emails.
 
+### Enlaces en lote (para automatizaciones)
+
+Si aún no tienes la lista de empresas, genera enlaces sin asignar y asígnalos después:
+
+```bash
+npm run links -- --pool 100 enlaces-pool.csv
+```
+
+Crea 100 enlaces nuevos (`Sin asignar 001…100`) y un CSV `n,enlace,token`. Antes de enviar cada
+enlace, anota su empresa en la pestaña `Empresas` (columnas `empresa` y `email_contacto`, en la fila
+de ese `token`). Cada ejecución crea un lote nuevo.
+
 ## Despliegue
 
 Guía completa (hoja de Google, cuenta de servicio, Vercel y prueba real): [`DESPLIEGUE.md`](./DESPLIEGUE.md).

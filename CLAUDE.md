@@ -45,6 +45,7 @@ Reglas:
 
 - El enlace es `https://<dominio>/f/<token>`. El token es **aleatorio e inadivinable** (≥ 128 bits, p. ej. 22 caracteres base64url generados con `crypto.randomBytes(16)`), nunca secuencial ni derivado del nombre de la empresa.
 - El **script** `npm run links -- empresas.csv [enlaces.csv]` (`scripts/generate-links.ts`) lee un CSV `empresa,email`, genera los tokens, rellena la pestaña `Empresas` (y crea pestañas y cabeceras si faltan) y produce un CSV `empresa,email,enlace`. Es **idempotente**: una empresa que ya existe (mismo nombre, sin distinguir mayúsculas) conserva su token. No generar tokens a mano. Usa `APP_URL` para construir los enlaces. `empresas*.csv` y `enlaces*.csv` están en `.gitignore` (contienen datos de empresas y tokens).
+- **Enlaces en lote** (`npm run links -- --pool N [salida.csv]`): crea N enlaces nuevos con empresa `Sin asignar 001…` y salida `n,enlace,token`. Cada ejecución crea un lote **nuevo** (no es idempotente: la numeración continúa). Para saber quién respondió, **antes de enviar cada enlace hay que asignarlo a su empresa en la pestaña `Empresas`** (columnas `empresa` y `email_contacto`, buscando la fila por `token`); mientras siga "Sin asignar", la web no muestra nombre de empresa y la respuesta queda identificada solo por `token`. La hoja `Respuestas_v2` copia `empresa` en el momento del envío: si se asigna después, cruzar por `token` con `Empresas`.
 - **Al abrir el enlace**: el servidor busca el token en `Empresas`.
   - Token inexistente → pantalla "Enlace no válido, contacte con nosotros" (sin revelar nada más).
   - Token ya usado (`respondido_en` relleno) → pantalla "Ya hemos recibido su respuesta, gracias". No mostrar el formulario ni las respuestas anteriores.
@@ -138,6 +139,7 @@ npm run build && npm start
 npm run lint && npm run typecheck
 npm test                                      # tests unitarios (node:test + tsx)
 npm run links -- empresas.csv enlaces.csv     # genera enlaces únicos (APP_URL=https://… para producción)
+npm run links -- --pool 100 enlaces-pool.csv  # 100 enlaces sin empresa asignada (para automatizaciones)
 npm run env:from-json -- clave.json ID_HOJA     # crea .env.local desde el JSON de la service account
 npm run check:setup                          # verifica la conexión con la hoja y crea pestañas/cabeceras
 ```
