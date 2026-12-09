@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { Card, Page as Shell } from "@/components/Card";
 import { AlreadySubmitted, InvalidLink } from "@/components/Messages";
@@ -24,6 +25,9 @@ export default function Page({ params }: { params: Promise<{ token: string }> })
 async function Gate({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   if (!isValidTokenFormat(token)) return <InvalidLink />;
+
+  // La lectura de la hoja usa la hora actual (renovación del token de Google): solo en la petición.
+  await connection();
 
   const company = await getStore().getCompany(token);
   if (!company) return <InvalidLink />;

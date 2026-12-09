@@ -1,4 +1,5 @@
 import { JWT } from "google-auth-library";
+import { normalizePrivateKey } from "./key";
 import { COMPANIES_TAB, RESPONSES_TAB, responseHeader, responseRow } from "../columns";
 import type { Answers } from "../validate";
 import type { Company, Store } from "./types";
@@ -24,8 +25,8 @@ function getJwt(): JWT {
   if (!jwt) {
     jwt = new JWT({
       email: process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL,
-      // En variables de entorno la clave suele llegar con "\n" literales.
-      key: process.env.GOOGLE_PRIVATE_KEY?.replace(/\\n/g, "\n"),
+      // Tolera comillas, "\n" literales y saltos de línea perdidos al pegarla en Vercel.
+      key: process.env.GOOGLE_PRIVATE_KEY ? normalizePrivateKey(process.env.GOOGLE_PRIVATE_KEY) : undefined,
       scopes: ["https://www.googleapis.com/auth/spreadsheets"],
     });
   }
